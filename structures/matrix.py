@@ -1,3 +1,4 @@
+from __future__ import annotations
 from typing import Iterable
 from types import NotImplementedType
 
@@ -95,20 +96,128 @@ class Matrix:
     if self.rows != self.cols:
       raise ValueError("Determinant is defined only for square matrices")
 
-    if self.rows == 1 and self.cols == 1:
+    n = self.rows
+
+    if n == 1:
       return self.__matrix[0]
-    elif self.rows == 2 and self.cols == 2:
-      return self.__matrix[0] * self.__matrix[3] - self.__matrix[1] * self.__matrix[2]
-    else:
-      
+
+    if n == 2:
+      return (
+        self.__matrix[0] * self.__matrix[3]
+        - self.__matrix[1] * self.__matrix[2]
+      )
+
+    matrix = self.__matrix.copy()
+    determinant = 1
+
+    for col in range(n):
+      pivot_row = next(
+        (row for row in range(col, n)
+          if matrix[row * n + col] != 0),
+        None
+      )
+
+      if pivot_row is None:
+        return 0
+
+      if pivot_row != col:
+        for j in range(n):
+          i1 = col * n + j
+          i2 = pivot_row * n + j
+
+          matrix[i1], matrix[i2] = matrix[i2], matrix[i1]
+
+        determinant *= -1
+
+      pivot = matrix[col * n + col]
+      determinant *= pivot
+
+      for row in range(col + 1, n):
+        factor = matrix[row * n + col] / pivot
+
+        for j in range(col + 1, n):
+          matrix[row * n + j] -= (
+            factor * matrix[col * n + j]
+          )
+
+        matrix[row * n + col] = 0
+
+    return determinant
+  
+  def transpose(self) -> Matrix:
+    result = []
+
+    for i in range(self.cols):
+      for j in range(self.rows):
+        result.append(self.__matrix[j * self.cols + i])
+
+    return Matrix(result, self.cols, self.rows)
+
+  def get_inverse(self) -> Matrix:
+    if self.rows != self.cols:
+      raise ValueError("Inverse matrix requires a square matrix")
+
+    n = self.rows
+
+    matrix = []
+
+    for i in range(n):
+      row = []
+
+      for j in range(n):
+        row.append(self.__matrix[i * n + j])
+
+      for j in range(n):
+        row.append(1 if i == j else 0)
+
+      matrix.append(row)
+
+    for col in range(n):
+      pivot_row = next(
+        (row for row in range(col, n) if matrix[row][col] != 0),
+        None
+      )
+
+      if pivot_row is None:
+        raise ValueError("Inverse matrix does not exist")
+
+      matrix[col], matrix[pivot_row] = matrix[pivot_row], matrix[col]
+
+      pivot = matrix[col][col]
+
+      matrix[col] = [
+        element / pivot
+        for element in matrix[col]
+      ]
+
+      for row in range(n):
+        if row == col:
+          continue
+
+        factor = matrix[row][col]
+
+        matrix[row] = [
+          matrix[row][j] - factor * matrix[col][j]
+          for j in range(2 * n)
+        ]
+
+    result = [
+      matrix[i][j]
+      for i in range(n)
+      for j in range(n, 2 * n)
+    ]
+
+    return Matrix(result, n, n)
 
   # ----- Other -----
   def __str__(self):
     result = []
 
-    for i in range(self.__rows):
-      row = self.__matrix[i * self.__cols:(i + 1) * self.__cols]
-      result.append(str(row))
+    for i in range(self.rows):
+      row = self.__matrix[
+        i * self.cols:(i + 1) * self.cols
+      ]
+
+      result.append(str([round(x, 3) for x in row]))
 
     return "\n".join(result)
-

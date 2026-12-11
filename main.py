@@ -32,3 +32,40 @@ try:
 except ValueError as e:
   print(e)
 
+matrix4 = Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9], 3, 3)
+
+print("Matrix determinant:")
+print(matrix1.get_determinant())
+
+print("Matrix determinant:")
+print(matrix4.get_determinant())
+
+print("Should raise ValueError (non-square):")
+try:
+  matrix3.get_determinant()
+except ValueError as e:
+  print(e)
+
+transposed_matrix4 = matrix4.transpose()
+
+print("matrix4:")
+print(matrix4)
+print("Transposition of matrix4:")
+print(transposed_matrix4)
+
+matrix5 = Matrix([3, 2, 3, 4, 5, 6, 7, 8, 10], 3, 3)
+
+print("Inversed matrix:")
+print(matrix5.get_inverse())
+
+print("Should raise ValueError (determinant == 0):")
+try:
+  matrix4.get_inverse()
+except ValueError as e:
+  print(e)
+
+print("Should raise ValueError (non-square):")
+try:
+  matrix3.get_inverse()
+except ValueError as e:
+  print(e)
